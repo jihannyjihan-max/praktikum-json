@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Karyawan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #1f2937;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    }
+    h1 { margin-top: 0; color: #172554; }
+    p { color: #64748b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #eff6ff; color: #1e3a8a; }
+    #status { margin-top: 16px; font-size: 14px; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Data Karyawan</h1>
+    <p>Data diambil dari file <strong>data.json</strong> di GitHub.</p>
+    <table>
+      <thead>
+        <tr><th>ID Karyawan</th><th>Nama Karyawan</th></tr>
+      </thead>
+      <tbody id="daftar-data">
+        <tr><td colspan="2">Memuat data...</td></tr>
+      </tbody>
+    </table>
+    <div id="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const urlJSON = "https://raw.githubusercontent.com/jihannyjihan-max/praktikum-json/refs/heads/main/data.json";
+
+    async function tampilkanData() {
+      const tbody = document.getElementById("daftar-data");
+      const status = document.getElementById("status");
+
+      try {
+        const response = await fetch(urlJSON);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("Format data.json harus berupa array JSON.");
+        }
+
+        tbody.innerHTML = "";
+
+        data.forEach((item) => {
+          const baris = document.createElement("tr");
+          const id = document.createElement("td");
+          const nama = document.createElement("td");
+
+          id.textContent = item.employee_id ?? "-";
+          nama.textContent = item.employee_name ?? "-";
+
+          baris.appendChild(id);
+          baris.appendChild(nama);
+          tbody.appendChild(baris);
+        });
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="2">Belum ada data.</td></tr>';
+        }
+        status.textContent = "Data berhasil dimuat.";
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="2">Data tidak dapat dimuat.</td></tr>';
+        status.textContent = "Periksa koneksi internet dan isi data.json. " + error.message;
+        status.className = "error";
+      }
+    }
+
+    tampilkanData();
+  </script>
+</body>
+</html>
